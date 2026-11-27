@@ -1,0 +1,159 @@
+ D-PD: Depression Detection in Parkinson’s Disease via GASF-Encoded Eye Tracking
+> Official code repository and supplementary materials for the paper **"GASF-Encoded Eye Tracking with Parallel Spatial-Channel Attention for Depression Detection in Parkinson’s Disease"**, submitted to *IEEE Transactions on Affective Computing*.
+
+This repository contains the core implementation code, clinical scale documents, subject evaluation data, and full supplementary materials of the study. All materials correspond to the revised manuscript and address all reviewer comments.
+
+---
+
+ 📑 Paper Abstract
+Depression is a common comorbidity in Parkinson’s disease (PD), yet accurate detection remains challenging due to symptom overlap and limited accessibility of traditional diagnostic methods. To address this gap, we propose a low-cost, non-invasive depression detection framework based on remote eye-tracking data and deep learning.
+
+We collect 6-dimensional gaze data from 65 PD inpatients via OpenFace 2.0 during emotional elicitation tasks. Raw 1D time-series gaze data are encoded into 2D image representations using Gramian Angular Summation Fields (GASF) to preserve temporal correlation structures. We further design a Parallel Spatial and Channel Attention (PSCA) mechanism adapted from SRU/CRU modules, which adopts a parallel additive fusion strategy optimized for GASF-encoded images.
+
+Extensive experiments with patient-level 5-fold cross-validation show that our method achieves 71.8% image-level accuracy and 73.8% patient-level accuracy, outperforming both traditional machine learning and baseline deep learning models. This work provides a promising proof-of-concept approach for auxiliary depression screening in PD populations.
+
+---
+
+ 📂 Repository Contents
+| File Name | Description |
+| :--- | :--- |
+| `D-PD master.zip` | Compressed package of the full core implementation code (PyTorch) |
+| `Depression evaluation.xlsx` | Anonymized depression evaluation summary data for all 65 enrolled subjects |
+| `HAMD-23.docx` | Standard 23-item Hamilton Depression Rating Scale document |
+| `appendix.docx` | Full supplementary materials document (detailed clinical table, sample pipeline, statistical tests, patient-level evaluation) |
+| `data.png` | Visualization of sample data structure and naming format |
+| `README.md` | Repository overview and usage instructions |
+
+---
+
+ 🧑‍⚕️ Dataset Overview
+ Data Collection
+- **Subjects**: 65 hospitalized PD patients (32 males, 33 females; age 56–78, mean = 66.4 ± 5.3) from Qinhuangdao First Hospital
+- **Group distribution**: 36 non-depressed patients, 29 depressed patients
+- **Acquisition tool**: OpenFace 2.0 (remote camera-based, no wearable devices)
+- **Task**: 4 expert-designed emotional elicitation questions
+- **Data modality**: 6-dimensional gaze direction in world coordinates (3 for position, 3 for orientation)
+
+ Label Definition
+- Depression status was determined by the **17-item Hamilton Depression Rating Scale (HDRS-17)** with a cutoff score of ≥ 14, consistent with standard clinical thresholds for PD populations.
+- All assessments were independently administered by two board-certified neurologists with >8 years of experience in movement disorders and neuropsychiatry, supported by consensus clinical diagnosis.
+- All HDRS evaluations were conducted within 72 hours of the eye-tracking recording.
+
+ Data Naming Format
+Data files follow the format `p_x_d_y`:
+- `p`: Patient ID
+- `x`: Hoehn & Yahr stage of Parkinson’s disease
+- `y`: Depression severity score (used as classification/regression label)
+
+ Ethics
+- Approved by the Ethics Committee of Northeastern University (Approval No. EC-2021B024)
+- All participants provided written informed consent
+- All clinical data have been anonymized to protect patient privacy
+
+---
+
+ 🧠 Method Pipeline
+The proposed framework consists of three core modules:
+
+ 1. Remote Eye-Tracking Data Collection
+Non-contact, camera-based eye tracking via OpenFace 2.0 minimizes patient burden and reduces the impact of PD motor symptoms on data quality, compared with wearable devices.
+
+ 2. GASF Time-Series Encoding
+- 1D gaze time series are segmented into 100-frame non-overlapping windows
+- Each channel is transformed into a 2D Gram matrix via Gramian Angular Summation Field encoding, which preserves temporal correlation structures
+- 6 single-channel GASF images are average-fused into one composite image for subsequent classification
+
+ 3. PSCA-Enhanced ResNet-50
+- Backbone: ResNet-50 (trained from scratch)
+- Core innovation: **Parallel Spatial-Channel Attention (PSCA)** mechanism
+  - Spatial Reconstruction Unit (SRU): suppresses spatial feature redundancy
+  - Channel Reconstruction Unit (CRU): reduces channel redundancy and computational cost
+  - Parallel additive fusion: avoids cascaded information loss in sequential pipelines, specially optimized for GASF-encoded data
+
+---
+
+ 📊 Main Experimental Results
+All experiments use **patient-level grouped 5-fold cross-validation** to eliminate subject leakage, with nested hyperparameter tuning.
+
+ Core Performance
+| Metric | Image-level (α=0.9) | Patient-level (majority voting) |
+| :--- | :---: | :---: |
+| Accuracy | 71.8% | 73.8% |
+| Precision | 72.7% | 72.4% |
+| Recall | 70.1% | 69.0% |
+| Specificity | 73.5% | 77.8% |
+| F1-score | 71.4% | 70.7% |
+| ROC-AUC | 0.742 | 0.752 |
+
+ Key Findings
+1.  The proposed PSCA mechanism improves accuracy by 12.8 percentage points over vanilla ResNet-50, with a statistically significant improvement (paired *t*-test, *p* = 0.003 < 0.01).
+2.  Patient-level accuracy is slightly higher than image-level accuracy, indicating that aggregating multiple segments per patient improves screening reliability.
+3.  The method shows robustness to PD motor severity variations: consistent accuracy across Hoehn & Yahr stage II and III (independent *t*-test, *p* = 0.37), with no significant correlation between predictions and UPDRS Part III scores (*r* = 0.08, *p* = 0.52).
+4.  The method outperforms all compared baselines, including traditional ML (RF: 62.6%) and 1D deep learning models (best: 67.1%).
+
+---
+
+ 📎 Full Supplementary Materials
+Detailed supplementary materials are provided in `appendix.docx`, corresponding to the revised manuscript:
+
+ 1. Demographic and Clinical Characteristics
+- Full baseline table: age, sex, Hoehn & Yahr stage, UPDRS Part III scores, HDRS-17 scores, medication status
+- Between-group statistical test results
+- Extended clinical information: disease duration, cognitive status, psychiatric comorbidity
+
+ 2. Complete Sample Generation Pipeline
+- Step-by-step workflow from raw video recordings to final fused GASF samples
+- Quality control exclusion criteria and detailed sample size statistics
+- Explanation of the sample size discrepancy (260 raw recordings → 197 valid samples)
+
+ 3. Statistical Significance Analysis
+- Full paired *t*-test results for all ablation comparisons
+- Detailed test method description and significance interpretation
+
+ 4. Patient-Level Evaluation
+- Complete majority voting protocol
+- Full patient-level performance metrics table
+- Clinical relevance interpretation
+
+ 5. Code Implementation Details
+- Core algorithm pseudocode and parameter settings
+- Training configuration and evaluation metrics calculation
+
+ 6. Ethical Statement
+- Full ethical approval and informed consent description
+- Data privacy and anonymization statement
+
+---
+
+ 🚀 Usage
+ Environment Requirements
+- Python 3.8+
+- PyTorch 1.13
+- CUDA 11.6+
+- NumPy, Pandas, Scikit-learn
+
+
+    ```
+
+---
+
+ 📝 Citation
+If you use this code or dataset in your research, please cite our paper:
+```
+@article{li2024gasf,
+  title={GASF-Encoded Eye Tracking with Parallel Spatial-Channel Attention for Depression Detection in Parkinson's Disease},
+  author={Li, Jian and Liu, Yinghao and Shan, Peng and Zhang, Huawei and Lian, Chao and Wang, Yulin and Zhao, Yuliang},
+  journal={IEEE Transactions on Affective Computing},
+  year={2024},
+}
+```
+
+---
+
+ ⚖️ Disclaimer
+This repository is for academic research purposes only. The method is a proof-of-concept auxiliary screening tool and is not intended for clinical diagnosis. Clinical diagnosis of depression in PD patients must be conducted by qualified medical professionals.
+
+---
+
+ 📧 Contact
+For questions or data access requests, please contact:
